@@ -42,6 +42,12 @@ const TYPE_META = {
     unit: 'เรื่อง',
     badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/25',
     tableBadgeClass: 'bg-orange-500/15 text-orange-300'
+  },
+  series: {
+    label: 'ซีรีย์',
+    unit: 'ตอน',
+    badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-500/25',
+    tableBadgeClass: 'bg-pink-500/15 text-pink-300'
   }
 };
 
@@ -821,10 +827,11 @@ function renderDashboard() {
   const mangaCount = items.filter(i => i.type === 'manga').length;
   const manhwaCount = items.filter(i => i.type === 'manhwa').length;
   const movieCount = items.filter(i => i.type === 'movie').length;
+  const seriesCount = items.filter(i => i.type === 'series').length;
   const completedCount = items.filter(i => i.status === 'completed').length;
   const completedPct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
-  const animeEp = items.filter(i => i.type === 'anime').reduce((sum, i) => sum + (Number(i.progress) || 0), 0);
+  const totalEp = items.filter(i => i.type === 'anime' || i.type === 'series').reduce((sum, i) => sum + (Number(i.progress) || 0), 0);
   const readingCh = items.filter(i => i.type === 'manga' || i.type === 'manhwa').reduce((sum, i) => sum + (Number(i.progress) || 0), 0);
   const movieProg = items.filter(i => i.type === 'movie').reduce((sum, i) => sum + (Number(i.progress) || 0), 0);
 
@@ -834,11 +841,11 @@ function renderDashboard() {
     : '-';
 
   document.getElementById('stat-total').textContent = total.toLocaleString();
-  document.getElementById('stat-total-sub').textContent = `อนิเมะ ${animeCount} • มังงะ ${mangaCount} • มังฮวา ${manhwaCount} • หนัง ${movieCount}`;
+  document.getElementById('stat-total-sub').textContent = `อนิเมะ ${animeCount} • มังงะ ${mangaCount} • มังฮวา ${manhwaCount} • หนัง ${movieCount} • ซีรีย์ ${seriesCount}`;
   document.getElementById('stat-completed').textContent = completedCount.toLocaleString();
   document.getElementById('stat-completed-sub').textContent = `คิดเป็น ${completedPct}% ของทั้งหมด`;
-  document.getElementById('stat-progress').textContent = (animeEp + readingCh + movieProg).toLocaleString();
-  document.getElementById('stat-progress-sub').textContent = `${animeEp.toLocaleString()} ตอน • ${readingCh.toLocaleString()} บท • ${movieProg.toLocaleString()} เรื่อง`;
+  document.getElementById('stat-progress').textContent = (totalEp + readingCh + movieProg).toLocaleString();
+  document.getElementById('stat-progress-sub').textContent = `${totalEp.toLocaleString()} ตอน • ${readingCh.toLocaleString()} บท • ${movieProg.toLocaleString()} เรื่อง`;
   document.getElementById('stat-avg-score').textContent = avgScore;
   document.getElementById('stat-avg-sub').textContent = rated.length > 0 ? `จาก ${rated.length} เรื่องที่ให้คะแนน` : 'ยังไม่มีเรื่องที่ให้คะแนน';
 
@@ -944,14 +951,16 @@ function renderListView() {
   const mangaCount = state.items.filter(i => i.type === 'manga').length;
   const manhwaCount = state.items.filter(i => i.type === 'manhwa').length;
   const movieCount = state.items.filter(i => i.type === 'movie').length;
+  const seriesCount = state.items.filter(i => i.type === 'series').length;
 
   document.getElementById('count-type-all').textContent = allCount;
   document.getElementById('count-type-anime').textContent = animeCount;
   document.getElementById('count-type-manga').textContent = mangaCount;
   document.getElementById('count-type-manhwa').textContent = manhwaCount;
   document.getElementById('count-type-movie').textContent = movieCount;
+  document.getElementById('count-type-series').textContent = seriesCount;
 
-  ['all', 'anime', 'manga', 'manhwa', 'movie'].forEach(t => {
+  ['all', 'anime', 'manga', 'manhwa', 'movie', 'series'].forEach(t => {
     const btn = document.getElementById(`type-tab-${t}`);
     if (!btn) return;
     const active = state.typeFilter === t;
